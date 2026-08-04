@@ -84,18 +84,31 @@ razoável, mas mistura duas responsabilidades que deveriam ficar separadas — o
 mixin. O sintoma é notar que o código do problema está fazendo o trabalho do framework, e que
 não há "regras nomeadas" de verdade — cada classe só tem um `build()` anônimo por dentro.
 
-**O padrão correto:** cada problema define **uma** classe de regras por artefato
-(`ConstraintRules`/`ObjectiveRules`), com um **método nomeado por constraint/objective** —
-não uma classe por constraint, não um dispatcher genérico tipo `build_rule(model, name)`.
-Cada método recebe `model` e devolve só a **expressão matemática** (nunca um
+**O padrão correto:** cada problema define **uma** classe de regras por artefato (uma para
+constraints, uma para objectives), com um **método nomeado por constraint/objective** — não
+uma classe por constraint, não um dispatcher genérico tipo `build_rule(model, name)`. Cada
+método recebe `model` e devolve só a **expressão matemática** (nunca um
 `pyo.Constraint`/`pyo.Objective` pronto — quem constrói o componente é o framework):
 
 ```python
 # problems/<problema>/rules.py
-class PedidoRules(ConstraintRules):
+class PedidoRules:
+    def __init__(self, data: ProblemData) -> None:
+        self.data = data
+
     def limite_capacidade(self, model: pyo.ConcreteModel) -> bool:
         return sum(model.peso[i] * model.x[i] for i in model.ITEMS) <= model.capacidade_max
 ```
+
+**Não crie uma classe-base (`ConstraintRules`/`ObjectiveRules`) só para herdar esse construtor
+de uma linha.** A orquestração (`Constraints.attach_to_model`/`Objective.attach_to_model`) lê
+`rules_class` da config e instancia via `rules_cls(data)` — **duck typing puro, sem nenhum
+`isinstance` check**. Uma base class nesse ponto não impõe contrato nenhum (nada verifica que
+a classe de fato herda dela) e só serve pra evitar repetir `def __init__(self, data): self.data
+= data` em cada `rules.py` — repetir essas duas linhas por problema é mais barato do que manter
+uma abstração que não protege nada. (Achado numa revisão real: essa base class existiu por um
+tempo no framework de origem e foi removida depois de confirmar, com grep, que nada no
+orquestrador jamais checava o tipo.)
 
 A orquestração (`Constraints.attach_to_model`) lê `rules_class` da config (uma vez, nível do
 problema), instancia, e para cada família habilitada passa **o método bound diretamente como
@@ -127,7 +140,7 @@ sem forçar todo problema a usá-la:
    ferramenta que o `__init__` de uma `XyzRules` de um problema específico pode compor por
    conta própria (`self.preprocessed = ConstraintsPreprocessor(...).preprocess()`), só quando
    a matemática de fato precisar disso.
-2. **Rules** (`ConstraintRules`) — os métodos nomeados acima, agora podendo ler
+2. **Rules** (a classe de regras do problema) — os métodos nomeados acima, agora podendo ler
    `self.preprocessed` em vez de dados crus.
 3. **Orquestração** (`Constraints`) — sem mudança: mesma mecânica de `rule=` + `_add_component`.
 

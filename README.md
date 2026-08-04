@@ -36,6 +36,10 @@ Skills (`SKILL.md` em cada pasta):
 
 - `modular-optimizer-architecture` — playbook para decompor otimizadores MILP/Pyomo
   monolíticos em módulos YAML-driven testáveis.
+- `modular-optimizer-new-problem` — checklist para começar um problema novo do zero dentro
+  de um framework já modularizado (sem código legado envolvido).
+- `modular-optimizer-convert-problem` — checklist para converter um otimizador já existente
+  (script/notebook) em um problema dentro do framework.
 - `pm-skills/pm-discovery`, `pm-skills/pm-planning`, `pm-skills/pm-write-obsidian`,
   `pm-skills/pm-create-agents` — quarteto de descoberta/planejamento/execução de projeto
   com persistência em vault Obsidian.
