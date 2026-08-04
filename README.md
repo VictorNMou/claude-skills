@@ -1,7 +1,7 @@
 # claude-skills
 
-Skills pessoais do Claude Code (`~/.claude/skills/`), versionadas em git para poderem
-ser levadas de uma máquina para outra.
+Skills e agentes pessoais do Claude Code (`~/.claude/skills/` e `~/.claude/agents/`),
+versionados em git para poderem ser levados de uma máquina para outra.
 
 ## Uso em uma máquina nova
 
@@ -10,21 +10,37 @@ git clone https://github.com/VictorNMou/claude-skills.git ~/GitHub/claude-skills
 ~/GitHub/claude-skills/bootstrap.sh
 ```
 
-O `bootstrap.sh` encontra todo diretório deste repo que tenha um `SKILL.md` e cria um
-symlink correspondente em `~/.claude/skills/<nome-da-skill>` apontando para dentro do
-clone. Rodar de novo depois de adicionar uma skill nova é seguro — ele só cria o que
-ainda não existe (`--dry-run` mostra o que faria sem alterar nada).
+Pode clonar em qualquer pasta — o script descobre o próprio caminho em tempo de
+execução, não depende de `~/GitHub/claude-skills` especificamente.
 
-## Atualizar uma skill
+O `bootstrap.sh` faz duas coisas:
 
-Como `~/.claude/skills/<nome>` é só um symlink, editar a skill em qualquer lugar (direto
-pelo caminho do repo, ou pelo symlink) e depois `git add`/`commit`/`push` normalmente já
-propaga para qualquer outra máquina no próximo `git pull`.
+- **Skills**: encontra todo diretório do repo que tenha um `SKILL.md` e cria um symlink
+  de diretório em `~/.claude/skills/<nome-da-skill>`.
+- **Agentes**: encontra todo `.md` dentro de `agents/` e cria um symlink de arquivo em
+  `~/.claude/agents/<nome-do-agente>.md`.
 
-## Skills neste repo
+Rodar de novo depois de adicionar algo novo é seguro — só cria o que ainda não existe
+(`--dry-run` mostra o que faria sem alterar nada).
+
+## Atualizar uma skill ou agente
+
+Como o arquivo/pasta em `~/.claude/skills/` ou `~/.claude/agents/` é só um symlink,
+editar direto pelo caminho do repo (ou pelo symlink, dá no mesmo) e depois
+`git add`/`commit`/`push` normalmente já propaga para qualquer outra máquina no próximo
+`git pull`.
+
+## Conteúdo deste repo
+
+Skills (`SKILL.md` em cada pasta):
 
 - `modular-optimizer-architecture` — playbook para decompor otimizadores MILP/Pyomo
   monolíticos em módulos YAML-driven testáveis.
 - `pm-skills/pm-discovery`, `pm-skills/pm-planning`, `pm-skills/pm-write-obsidian`,
   `pm-skills/pm-create-agents` — quarteto de descoberta/planejamento/execução de projeto
   com persistência em vault Obsidian.
+
+Agentes (`agents/*.md`, formato Claude Code):
+
+- `ai-engineer`, `data-scientist`, `operations-research`, `project-manager`,
+  `software-engineer`, `solutions-architect`, `ux-ui-designer`.
