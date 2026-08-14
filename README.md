@@ -40,6 +40,11 @@ Skills (`SKILL.md` em cada pasta):
   de um framework já modularizado (sem código legado envolvido).
 - `modular-optimizer-convert-problem` — checklist para converter um otimizador já existente
   (script/notebook) em um problema dentro do framework.
+- `optimization-as-is-to-be-assessment` — playbook para produzir um documento de avaliação
+  técnica AS-IS/TO-BE de um otimizador em produção, para consumo de stakeholder.
+- `optimization-model-conceptual-writeup` — playbook para documentar a formulação
+  matemática de um modelo de otimização (negócio + equação lado a lado) e aprofundar uma
+  característica estrutural/limitação com caminhos de mitigação comparados.
 - `pm-skills/pm-discovery`, `pm-skills/pm-planning`, `pm-skills/pm-write-obsidian`,
   `pm-skills/pm-create-agents` — quarteto de descoberta/planejamento/execução de projeto
   com persistência em vault Obsidian.
