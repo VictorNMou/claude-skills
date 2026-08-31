@@ -45,6 +45,9 @@ Skills (`SKILL.md` em cada pasta):
 - `optimization-model-conceptual-writeup` — playbook para documentar a formulação
   matemática de um modelo de otimização (negócio + equação lado a lado) e aprofundar uma
   característica estrutural/limitação com caminhos de mitigação comparados.
+- `optframework-consultant` — consultor conversacional específico do opt-base-framework:
+  explica arquitetura, o contrato Rules/YAML e extension points, sem escrever código a
+  menos que pedido explicitamente.
 - `pm-skills/pm-discovery`, `pm-skills/pm-planning`, `pm-skills/pm-write-obsidian`,
   `pm-skills/pm-create-agents` — quarteto de descoberta/planejamento/execução de projeto
   com persistência em vault Obsidian.
