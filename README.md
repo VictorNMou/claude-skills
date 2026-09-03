@@ -48,6 +48,10 @@ Skills (`SKILL.md` em cada pasta):
 - `optframework-consultant` — consultor conversacional específico do opt-base-framework:
   explica arquitetura, o contrato Rules/YAML e extension points, sem escrever código a
   menos que pedido explicitamente.
+- `optimizer-to-supervisor-agent` — playbook pra expor um problema já modularizado no
+  opt-base-framework como tool de um Databricks Supervisor Agent (registro MLflow pyfunc no
+  UC, UC Function via `ai_query`, armadilhas de assinatura/latência/erro), extraído do
+  trabalho real no `promo_alloc` (repo `ml_poc_opt_genie`).
 - `pm-skills/pm-discovery`, `pm-skills/pm-planning`, `pm-skills/pm-write-obsidian`,
   `pm-skills/pm-create-agents` — quarteto de descoberta/planejamento/execução de projeto
   com persistência em vault Obsidian.
@@ -56,3 +60,6 @@ Agentes (`agents/*.md`, formato Claude Code):
 
 - `ai-engineer`, `data-scientist`, `operations-research`, `project-manager`,
   `software-engineer`, `solutions-architect`, `ux-ui-designer`.
+- `optimizer-productionizer` — carrega a skill `optimizer-to-supervisor-agent` e conduz a
+  produtização de ponta a ponta (código + deploy Databricks), a partir de um problema já
+  modularizado e rodando localmente.
