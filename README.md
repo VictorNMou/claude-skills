@@ -72,3 +72,5 @@ Agentes (`agents/*.md`, formato Claude Code):
 - `optimizer-productionizer` — carrega a skill `optimizer-to-supervisor-agent` e conduz a
   produtização de ponta a ponta (código + deploy Databricks), a partir de um problema já
   modularizado e rodando localmente.
+- `agente-de-revisao-codigo`, `agente-de-revisao-ml`, `agente-de-testes` — trio de revisão/
+  qualidade (código, modelagem/ML, cobertura de teste).
