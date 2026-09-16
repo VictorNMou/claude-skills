@@ -55,6 +55,15 @@ Skills (`SKILL.md` em cada pasta):
 - `pm-skills/pm-discovery`, `pm-skills/pm-planning`, `pm-skills/pm-write-obsidian`,
   `pm-skills/pm-create-agents` — quarteto de descoberta/planejamento/execução de projeto
   com persistência em vault Obsidian.
+- `mlflow-best-practices` — melhores práticas de instrumentação MLflow para treino de
+  modelos clássicos (LightGBM/XGBoost/sklearn): log do artefato com signature, curva de
+  convergência por round, comparação de candidatos, seleção de campeão e promoção no
+  Model Registry (UC) com aliases.
+- `demand-forecasting-lightgbm` — metodologia para forecast de demanda segmentado
+  (categoria/produto/região) com LightGBM: diagnosticar viés persistente vs. ruído, decidir
+  modelo standalone vs. pooled/combinado, alvo relativo contra limitação de extrapolação de
+  árvore, ajuste empírico do `p` do Tweedie, e consolidação de múltiplos modelos finais num
+  artefato só quando o registro formal está bloqueado.
 
 Agentes (`agents/*.md`, formato Claude Code):
 
