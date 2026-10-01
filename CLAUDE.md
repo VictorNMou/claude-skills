@@ -36,3 +36,8 @@ Estas instruções valem para todos os projetos. Objetivo: manter continuidade e
 - Se perceber que o contexto da sessão está ficando longo (uso de contexto por volta de 50%), me avise e sugira `/compact`.
 - Não espere o auto-compact (só dispara perto de 95%, quando a qualidade já caiu).
 - Se a tarefa mudar de assunto de forma não relacionada à sessão atual, sugira `/clear` em vez de continuar acumulando contexto irrelevante.
+
+## 6. Databricks bloqueado
+
+- O Claude não acessa nenhum workspace Databricks nesta máquina; o bloqueio é técnico (sandbox, rede em lista de permissão, regras `deny`, plugin desativado) e está documentado em `~/GitHub/claude-skills/seguranca/bloqueio-databricks.md`.
+- Desenvolva e analise código; eu rodo notebooks, jobs, consultas e deploy. Se um comando falhar pelo bloqueio ou por domínio fora da lista ("host is not on the allow list"), diga o que faltou e não tente contornar; liberar é decisão minha.

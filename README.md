@@ -30,6 +30,15 @@ editar direto pelo caminho do repo (ou pelo symlink, dá no mesmo) e depois
 `git add`/`commit`/`push` normalmente já propaga para qualquer outra máquina no próximo
 `git pull`.
 
+## Segurança
+
+- `seguranca/bloqueio-databricks.md` — bloqueio técnico do Claude Code a qualquer workspace
+  Databricks (regras `deny`, sandbox com rede em lista de permissão, plugin desativado):
+  camadas, instalação, como conferir, liberar domínio e reverter.
+- `seguranca/managed-settings.json` — fonte versionada do bloqueio, instalada com `sudo` em
+  `/Library/Application Support/ClaudeCode/managed-settings.json`. Não é tocado pelo
+  `bootstrap.sh`.
+
 ## Conteúdo deste repo
 
 Skills (`SKILL.md` em cada pasta):

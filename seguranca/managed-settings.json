@@ -1,0 +1,91 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(databricks *)",
+      "Read(~/.databrickscfg)",
+      "Read(~/.databricks/**)",
+      "Read(**/.databricks/**)",
+      "Read(~/.azure/**)",
+      "WebFetch(domain:*.azuredatabricks.net)",
+      "WebFetch(domain:*.cloud.databricks.com)",
+      "WebFetch(domain:*.gcp.databricks.com)",
+      "WebFetch(domain:*.databricksapps.com)",
+      "WebFetch(domain:*.databricks.azure.cn)",
+      "WebFetch(domain:*.databricks.azure.us)"
+    ]
+  },
+  "enabledPlugins": {
+    "databricks@claude-plugins-official": false
+  },
+  "deniedMcpServers": [
+    { "serverName": "databricks" },
+    { "serverUrl": "https://*.azuredatabricks.net/*" },
+    { "serverUrl": "https://*.databricks.com/*" },
+    { "serverUrl": "https://*.databricksapps.com/*" }
+  ],
+  "autoMode": {
+    "hard_deny": [
+      "$defaults",
+      "Any access to a Databricks workspace (databricks CLI, databricks-sdk, Databricks Connect, REST API, notebooks, jobs, bundle deploy/run) or reading Databricks/Azure credentials (~/.databrickscfg, ~/.databricks/, project .databricks/, ~/.azure/, DATABRICKS_* env vars). The machine owner has forbidden Claude from connecting to Databricks."
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "strictAllowlist": true,
+      "allowedDomains": [
+        "pypi.org",
+        "files.pythonhosted.org",
+        "github.com",
+        "api.github.com",
+        "codeload.github.com",
+        "*.githubusercontent.com",
+        "proxy.golang.org",
+        "sum.golang.org",
+        "go.dev",
+        "golang.org",
+        "dl.google.com",
+        "registry.npmjs.org",
+        "api.telegram.org",
+        "api.anthropic.com"
+      ],
+      "deniedDomains": [
+        "*.azuredatabricks.net",
+        "*.cloud.databricks.com",
+        "*.gcp.databricks.com",
+        "*.databricks.com",
+        "databricks.com",
+        "*.databricksapps.com",
+        "*.databricks.azure.cn",
+        "*.databricks.azure.us"
+      ]
+    },
+    "credentials": {
+      "envVars": [
+        { "name": "DATABRICKS_HOST", "mode": "deny" },
+        { "name": "DATABRICKS_TOKEN", "mode": "deny" },
+        { "name": "DATABRICKS_CLIENT_ID", "mode": "deny" },
+        { "name": "DATABRICKS_CLIENT_SECRET", "mode": "deny" },
+        { "name": "DATABRICKS_CONFIG_PROFILE", "mode": "deny" },
+        { "name": "DATABRICKS_CONFIG_FILE", "mode": "deny" },
+        { "name": "DATABRICKS_AUTH_TYPE", "mode": "deny" },
+        { "name": "DATABRICKS_ACCOUNT_ID", "mode": "deny" },
+        { "name": "DATABRICKS_USERNAME", "mode": "deny" },
+        { "name": "DATABRICKS_PASSWORD", "mode": "deny" },
+        { "name": "DATABRICKS_CLUSTER_ID", "mode": "deny" },
+        { "name": "DATABRICKS_SERVERLESS_COMPUTE_ID", "mode": "deny" },
+        { "name": "DATABRICKS_AZURE_RESOURCE_ID", "mode": "deny" },
+        { "name": "DATABRICKS_METADATA_SERVICE_URL", "mode": "deny" },
+        { "name": "DATABRICKS_GOOGLE_SERVICE_ACCOUNT", "mode": "deny" },
+        { "name": "ARM_CLIENT_ID", "mode": "deny" },
+        { "name": "ARM_CLIENT_SECRET", "mode": "deny" },
+        { "name": "ARM_TENANT_ID", "mode": "deny" },
+        { "name": "AZURE_CLIENT_ID", "mode": "deny" },
+        { "name": "AZURE_CLIENT_SECRET", "mode": "deny" },
+        { "name": "AZURE_TENANT_ID", "mode": "deny" }
+      ]
+    }
+  }
+}
