@@ -41,3 +41,7 @@ Estas instruções valem para todos os projetos. Objetivo: manter continuidade e
 
 - O Claude não acessa nenhum workspace Databricks nesta máquina; o bloqueio é técnico (sandbox, rede em lista de permissão, regras `deny`, plugin desativado) e está documentado em `~/GitHub/claude-skills/seguranca/bloqueio-databricks.md`.
 - Desenvolva e analise código; eu rodo notebooks, jobs, consultas e deploy. Se um comando falhar pelo bloqueio ou por domínio fora da lista ("host is not on the allow list"), diga o que faltou e não tente contornar; liberar é decisão minha.
+
+# graphify
+- **graphify** (`~/.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.

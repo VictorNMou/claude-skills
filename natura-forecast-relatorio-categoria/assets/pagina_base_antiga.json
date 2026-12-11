@@ -1,0 +1,47 @@
+{
+  "titulo": "Forecast por categoria",
+  "rotulo_topo": "Forecast de categorias de planejamento",
+  "visao_geral": "Uma linha por categoria fechada, com o modelo campeão de cada uma. WAPE é o erro absoluto somado sobre a demanda real somada, nos lags 4 e 5; viés positivo indica previsão acima do real. 2024 é o diagnóstico (sobrepõe o período em que os hiperparâmetros foram escolhidos), 2025 a validação, em que o modelo foi escolhido, e 2026 o teste. O baseline sazonal repete a demanda do mesmo ciclo do ano anterior; entre parênteses, a diferença do modelo para ele. \"Todas as janelas\" junta os três anos e traz as métricas que o treino registra para o campeão, com o WAPE Natura (fórmula do D-30).",
+  "metodo_intro": "O mesmo protocolo vale para todas as categorias; o que muda de uma para outra (alvo, features, configuração do modelo) está na aba de cada uma.",
+  "metodo_figura": "Cada linha é um treino. A busca de hiperparâmetros, com a sua própria cross-validation, só vê ciclos até o fim do diagnóstico. Na cross-validation temporal, o modelo é retreinado a cada origem com o histórico até ali e avaliado na previsão de 4 e 5 ciclos à frente; as três origens são exemplos, uma por janela, e na avaliação há uma origem por ciclo. O modelo final usa todos os ciclos.",
+  "metodo": [
+    [
+      "Um modelo por categoria.",
+      "Cada categoria tem o seu modelo de árvores de decisão em sequência (LightGBM), treinado com a demanda por ciclo (venda mais cortes) do histórico da categoria. O modelo aprende com o mesmo momento do ano anterior, as ocasiões do calendário estratégico e o desconto, entre outras features."
+    ],
+    [
+      "Previsão com 4 e 5 ciclos de antecedência.",
+      "O planejamento precisa do número antes do ciclo começar; por isso o erro é medido nas previsões feitas 4 e 5 ciclos antes do ciclo previsto (lags 4 e 5), e não nas de curto prazo."
+    ],
+    [
+      "Escolha dos hiperparâmetros.",
+      "Uma busca automática testa combinações de hiperparâmetros (número de árvores, de folhas, taxa de aprendizado e outros) e fica com a de menor WAPE, usando só ciclos anteriores à validação. Cada combinação é medida numa cross-validation própria, também com origem móvel e nos mesmos lags; a combinação vencedora fica fixa em todas as janelas da avaliação, e só as árvores são retreinadas a cada origem."
+    ],
+    [
+      "Cross-validation temporal (backtest com origem móvel).",
+      "Para medir o erro, o modelo é retreinado a cada ciclo da avaliação com os dados disponíveis até ali e prevê os ciclos seguintes, como teria sido usado na época. A previsão não usa demanda posterior à origem; quando uma categoria usa alguma informação do próprio ciclo, a aba dela avisa nas notas."
+    ],
+    [
+      "Três janelas de avaliação.",
+      "Os ciclos avaliados são separados por ano, cada um com um papel na decisão (tabela abaixo). Uma mudança de modelo só é adotada se melhora a validação sem piorar o teste; quando há modelos concorrentes, o campeão é o de menor WAPE na validação."
+    ],
+    [
+      "Modelo final.",
+      "Depois da avaliação, o campeão é retreinado com todos os ciclos. É esse modelo que gera a previsão de produção e a curva de resposta ao desconto."
+    ],
+    [
+      "Métricas.",
+      "WAPE é a soma dos erros absolutos dividida pela soma da demanda real, o que dá mais peso aos ciclos de volume alto; viés é a soma de (previsão − real) dividida pela soma do real, positivo quando o modelo prevê acima. WAPE Natura é a fórmula usada no D-30: em cada linha, o erro absoluto vezes o real dividido pela previsão, somado e dividido pela soma do real; como divide pela previsão, pesa mais a previsão abaixo do real. \"Todas as janelas\" junta os três anos nos lags 4 e 5 e é o recorte das métricas que o treino registra para o campeão (WAPE, WAPE Natura, viés, MAE e RMSE). O baseline sazonal repete a demanda do mesmo ciclo do ano anterior; o baseline por consultora multiplica a venda por consultora do ano anterior pelas consultoras ativas realizadas do próprio ciclo, uma informação que só existe depois do ciclo, e por isso é uma referência otimista."
+    ]
+  ],
+  "baselines": {
+    "baseline": {
+      "nome": "Baseline sazonal",
+      "curto": "Baseline sazonal"
+    },
+    "baseline_cn": {
+      "nome": "Baseline × ativas realizadas",
+      "curto": "Baseline × ativas"
+    }
+  }
+}

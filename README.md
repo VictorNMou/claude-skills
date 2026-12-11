@@ -71,8 +71,25 @@ Skills (`SKILL.md` em cada pasta):
 - `demand-forecasting-lightgbm` — metodologia para forecast de demanda segmentado
   (categoria/produto/região) com LightGBM: diagnosticar viés persistente vs. ruído, decidir
   modelo standalone vs. pooled/combinado, alvo relativo contra limitação de extrapolação de
-  árvore, ajuste empírico do `p` do Tweedie, e consolidação de múltiplos modelos finais num
-  artefato só quando o registro formal está bloqueado.
+  árvore, ajuste empírico do `p` do Tweedie (ou grade, em série única), correção de viés por
+  origem simulada no backtest, e consolidação de múltiplos modelos finais num artefato só
+  quando o registro formal está bloqueado.
+- `natura-forecast-categorias` — roteiro para levar uma categoria de planejamento da Natura
+  do modelo v2 ao fechamento no `forecast_categorias_plan`: diagnóstico, rodadas em ordem
+  (ocasiões, desconto, alvo por consultora ativa, Tweedie, correção de viés), leitura do
+  `compara_rodadas` contra baselines justos e registro; traz o caso de PERFUMARIA. Segue o
+  formato do `natura-agent-skills` (frontmatter do marketplace e `README.md`), para virar PR
+  lá.
+- `natura-forecast-relatorio-categoria` — gera e publica a página única (Artifact) das
+  categorias fechadas, com visão geral e uma aba por categoria: métrica final contra os baselines, previsão × real no backtest, features e
+  resposta ao desconto; traz a célula de exportação do `compara_rodadas`, o template HTML e o
+  script que injeta o JSON. Mesmo formato do marketplace.
+- `natura-databricks-runtime-bump` — roteiro para subir o `spark_version` dos job clusters de
+  um repositório com Asset Bundle: versão mínima pela feature Delta, escolha do LTS, auditoria
+  de pins e wheels (`scripts/check_wheels.sh`), simulação do `pip install` com as libs base
+  do runtime travadas (`scripts/simulate_resolution.sh`), riscos de código (ANSI do Spark 4),
+  consistência treino/scoring, falhas comuns e validação; traz o caso Avon d-110
+  (14.3 → 18 → 16.4 LTS).
 
 Agentes (`agents/*.md`, formato Claude Code):
 

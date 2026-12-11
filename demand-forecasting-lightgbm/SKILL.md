@@ -104,6 +104,21 @@ ERRADA se a relação treino→validação não for estável (típico de segment
 folds). Se for usar essa técnica, estime o fator sobre um fold de validação genuíno, não sobre o
 próprio treino.
 
+**Forma que funcionou (fator por origem, simulado no backtest)**: com backtest walk-forward de
+origens rolantes, o fator de cada origem `c` é `soma(real) / soma(previsto)` das linhas do próprio
+backtest com `c − janela < período ≤ c` — previsões feitas em origens anteriores, de todos os
+horizontes, para períodos já realizados em `c`. Só usa o que existiria na hora de prever, então a
+métrica do backtest corrigido é a que a produção terá; o fator de produção é a mesma conta sobre a
+última janela. Fator 1 enquanto a janela não estiver toda coberta. Janela de 1 ano completo
+equilibra a sazonalidade (uma janela curta muda de valor conforme pegue ou não um pico sazonal).
+
+**Pré-condição**: o viés precisa ser **estável** entre os anos (mesmo sinal, tamanho parecido). Com
+viés que troca de sinal ano a ano, o fator aprendido num ano piora o seguinte — primeiro estabilize
+o viés (ex.: normalizar o alvo pelo driver de nível, §3) e só então corrija o nível. Caso real:
+viés de −12% estável → fator ≈ 1,13, WMAPE de validação 13,1% → 9,5% e de teste 11,8% → 9,4%,
+com viés perto de 0; o mesmo fator, antes da normalização (viés −13% / −5% / +16%), teria piorado
+o último ano.
+
 ## 5. HPO (Optuna/busca automática) perde pra hiperparâmetro fixo em segmento com pouco dado
 
 Achado replicado: busca de hiperparâmetro (walk-forward CV como objetivo) tende a escolher
@@ -117,7 +132,7 @@ automaticamente (cai pro hiperparâmetro fixo mesmo com a busca "ligada") — ev
 segmento por segmento na mão. Mesmo acima do piso, trate qualquer ganho de HPO que não se confirme
 no teste final como não confiável — não adote só por causa de 1 execução.
 
-## 6. Tweedie: estime `variance_power` (p) empiricamente antes de fazer sweep às cegas
+## 6. Tweedie: estime `variance_power` (p) empiricamente quando houver réplicas; senão, grade
 
 `objective="tweedie"` (variância ∝ média^p) costuma ser o ganho isolado mais barato pra demanda de
 varejo (right-skewed, muitos zeros/valores baixos) — comparado a `regression`/L2 puro, ganho
@@ -127,7 +142,21 @@ Depois de trocar o objective, **não adivinhe a direção de `p`** — estime da
 agrupe o alvo por alguma dimensão natural (região, loja, canal — qualquer partição com volume
 suficiente por grupo) e regrida `log(variância_do_grupo) ~ p · log(média_do_grupo)`; o coeficiente
 angular é uma estimativa empírica de `p`. Exclua grupos de escala muito diferente do resto (outlier
-de volume distorce a regressão) e grupos com poucochristian dado.
+de volume distorce a regressão) e grupos com pouco dado.
+
+Dois cuidados na estimativa:
+- **Viés da variância amostral em grupos pequenos**: `E[log s²] < log σ²`, e os grupos pequenos
+  costumam ser também os de média baixa — isso empina a reta (num teste sintético, p verdadeiro
+  1,6 saiu 1,9). Corrija dividindo `s²` por `exp(ψ(g) − log g)`, com `g = (n − 1)/2` e `ψ` a
+  digamma (`scipy.special.digamma`).
+- **A regressão exige grupos que meçam ruído, não nível**: os grupos precisam ser réplicas do
+  mesmo processo (lojas, regiões, SKUs parecidos). Numa **série única** (um segmento agregado,
+  um ponto por período), agrupar por ano × evento sazonal mede diferença de nível entre eventos
+  e tendência, não a variância condicional — a estimativa sai sem sentido (caso real: p̂ = −0,35,
+  IC −1,03 a 0,33) e o resíduo do backtest tem linhas de menos para salvar. Nesse caso, **decida
+  por grade fixa** (ex.: 1,2 / 1,4 / 1,8, uma rodada por valor com o HPO refeito) pelo WMAPE do
+  período de validação. Se o viés ficar igual com qualquer `p`, ele não vem da perda — trate com
+  §4, não com `p`.
 
 Contra a intuição: segmento com picos isolados nem sempre quer `p` baixo (mais "tipo Poisson",
 contagem/intermitente) — às vezes o ganho real vem de `p` ALTO (mais "tipo Gamma", contínuo,

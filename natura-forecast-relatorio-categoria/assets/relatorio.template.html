@@ -1,0 +1,870 @@
+<title>__TITULO__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: coluna única de leitura (max 1080px) com abas no topo: visão geral (tabela-resumo e metodologia) e uma aba por categoria (métrica por ano, série, features e desconto, cada um com a tabela de dados recolhível). */
+:root {
+  --page: #f6f6f3;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #7d7b75;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --band: #ecebe6;
+  --band-ink: #6d6b65;
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --s3: #1baf7a;
+  --good: #006300;
+  --bad: #b42d2d;
+  --ring: rgba(11, 11, 11, 0.10);
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #ffffff; --ink-2: #c3c2b7; --muted: #8f8d86;
+    --grid: #2c2c2a; --axis: #45453f; --band: #262624; --band-ink: #a3a199;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --good: #0ca30c; --bad: #e66767;
+    --ring: rgba(255, 255, 255, 0.10); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #ffffff; --ink-2: #c3c2b7; --muted: #8f8d86;
+  --grid: #2c2c2a; --axis: #45453f; --band: #262624; --band-ink: #a3a199;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --good: #0ca30c; --bad: #e66767;
+  --ring: rgba(255, 255, 255, 0.10); color-scheme: dark;
+}
+body { background: var(--page); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.55; }
+.pagina { max-width: 1080px; margin: 0 auto; padding-inline: 20px; padding-block: 32px 64px; display: grid; gap: 40px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 20px; font-weight: 600; }
+h3 { font-size: 14px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.rotulo { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.secundario { color: var(--ink-2); }
+.mono { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; }
+header { display: grid; gap: 10px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); }
+section { display: grid; gap: 16px; min-width: 0; }
+.cabecalho-secao { display: grid; gap: 6px; }
+.anos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.ano { background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.ano-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.papel { font-family: var(--font-mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--axis); color: var(--ink-2); white-space: nowrap; }
+.papel.decide { border-color: var(--ink); color: var(--ink); }
+.valor-principal { font-size: 36px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.linhas-ano { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; }
+.linhas-ano dt { color: var(--ink-2); }
+.linhas-ano dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.campeao { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px 16px; }
+.campeao-item { display: grid; gap: 2px; }
+.campeao-valor { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.melhor { color: var(--good); }
+.pior { color: var(--bad); }
+.painel { background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.controles { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.segmento { display: inline-flex; border: 1px solid var(--axis); border-radius: 6px; overflow: hidden; }
+.segmento button { font: inherit; font-size: 13px; padding: 4px 12px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.segmento button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.segmento button:focus-visible, .legenda label:focus-within { outline: 2px solid var(--s1); outline-offset: 2px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
+.legenda label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.legenda input { accent-color: var(--ink); margin: 0; }
+.amostra { display: inline-block; width: 18px; height: 0; border-top: 2px solid; }
+.amostra.real { border-color: var(--ink); }
+.amostra.s1 { border-color: var(--s1); }
+.amostra.s2 { border-color: var(--s2); border-top-style: dashed; }
+.amostra.s3 { border-color: var(--s3); border-top-style: dotted; border-top-width: 3px; }
+.amostra.faixa { height: 10px; border: 0; background: var(--band); }
+.grafico { position: relative; width: 100%; min-width: 0; }
+.grafico svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+svg .texto-forte { fill: var(--ink-2); }
+svg .grade { stroke: var(--grid); stroke-width: 1; }
+svg .eixo { stroke: var(--axis); stroke-width: 1; }
+svg .faixa-ocasiao { fill: var(--band); }
+svg .faixa-suporte { fill: var(--band); }
+svg .separador { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .linha { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg .real { stroke: var(--ink); }
+svg .s1 { stroke: var(--s1); }
+svg .s2 { stroke: var(--s2); stroke-dasharray: 6 4; }
+svg .s3 { stroke: var(--s3); stroke-dasharray: 1.5 4; stroke-width: 2.5; }
+svg .ponto-real { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+svg .ponto-s1 { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+svg .ponto-s2 { fill: var(--s2); stroke: var(--surface); stroke-width: 2; }
+svg .ponto-s3 { fill: var(--s3); stroke: var(--surface); stroke-width: 2; }
+svg .mira { stroke: var(--ink-2); stroke-width: 1; }
+svg .referencia { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 3; }
+svg .alvo { fill: transparent; cursor: crosshair; }
+svg .barra { fill: var(--s1); }
+.dica { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); border-radius: 6px; padding: 8px 10px; font-size: 12px; min-width: 190px; z-index: 2; }
+.dica .titulo-dica { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.dica dl { display: grid; grid-template-columns: auto auto; gap: 2px 12px; margin: 0; }
+.dica dt { color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.dica dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.features { display: grid; gap: 18px; }
+.familia { display: grid; gap: 8px; }
+.feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 2fr) 52px; gap: 4px 12px; align-items: center; }
+.feature-nome { min-width: 0; }
+.feature-nome .mono { font-size: 12px; word-break: break-all; }
+.feature-nome .desc { font-size: 12px; color: var(--ink-2); }
+.trilho { height: 10px; background: var(--grid); border-radius: 0 4px 4px 0; position: relative; }
+.preenchimento { position: absolute; inset: 0 auto 0 0; background: var(--s1); border-radius: 0 4px 4px 0; }
+.feature .pct { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+.chip { display: inline-block; font-family: var(--font-mono); font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--ink-2); color: var(--ink-2); margin-left: 6px; vertical-align: 1px; }
+.leitura { display: grid; gap: 8px; }
+details { border-top: 1px solid var(--grid); padding-top: 8px; }
+summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
+.tabela { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 500; color: var(--ink-2); }
+.notas { display: grid; gap: 6px; font-size: 13px; color: var(--ink-2); padding-left: 18px; margin: 0; }
+@media (max-width: 560px) {
+  .feature { grid-template-columns: 1fr 52px; }
+  .feature .trilho { grid-column: 1 / -1; grid-row: 2; }
+  .valor-principal { font-size: 30px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preenchimento { transition: width 0.4s ease; }
+}
+[hidden] { display: none !important; }
+.topo { display: grid; gap: 12px; }
+.abas { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--grid); scrollbar-width: thin; }
+.abas a { padding: 8px 12px; margin-bottom: -1px; font-size: 14px; color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.abas a:hover { color: var(--ink); }
+.abas a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+.abas a:focus-visible { outline: 2px solid var(--s1); outline-offset: -2px; }
+.vista { display: grid; gap: 40px; min-width: 0; }
+.metodo { display: grid; gap: 10px; margin: 0; padding-left: 20px; max-width: 76ch; }
+.metodo li { padding-left: 4px; }
+td a { color: var(--s1); }
+td.forte { font-weight: 600; }
+th.grupo-ano { text-align: center; border-bottom: 1px solid var(--axis); }
+#tabela-janelas th:last-child, #tabela-janelas td:last-child { white-space: normal; text-align: left; min-width: 260px; }
+.figura { margin: 0; }
+.figura figcaption { font-size: 13px; max-width: 76ch; }
+svg .faixa-janela { fill: var(--band); }
+svg .barra-treino { fill: var(--ink-2); }
+svg .adiante { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 2 3; }
+svg .origem { stroke: var(--ink); stroke-width: 1.5; }
+svg .previsao-avaliada { fill: var(--s2); }
+svg .texto-destaque { fill: var(--s2); font-weight: 500; }
+</style>
+
+<main class="pagina">
+  <header class="topo">
+    <span class="rotulo" id="rotulo-topo"></span>
+    <nav class="abas" id="abas" aria-label="Páginas do relatório"></nav>
+  </header>
+
+  <div class="vista" id="vista-geral" hidden>
+    <section aria-labelledby="h-geral">
+      <div class="cabecalho-secao">
+        <h1 id="h-geral">Visão geral</h1>
+        <p class="secundario" id="texto-geral"></p>
+      </div>
+      <div class="painel">
+        <div class="tabela" id="tabela-geral"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-metodo">
+      <div class="cabecalho-secao">
+        <h2 id="h-metodo">Metodologia de treino e avaliação</h2>
+        <p class="secundario" id="texto-metodo"></p>
+      </div>
+      <figure class="painel figura">
+        <div class="grafico" id="grafico-metodo"></div>
+        <figcaption class="secundario" id="legenda-metodo"></figcaption>
+      </figure>
+      <ol class="metodo" id="itens-metodo"></ol>
+      <div class="painel">
+        <span class="rotulo">Janelas de avaliação</span>
+        <div class="tabela" id="tabela-janelas"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="vista" id="vista-categoria" hidden>
+    <header>
+      <h1 id="titulo"></h1>
+      <p id="resumo" class="secundario"></p>
+      <div class="meta" id="meta"></div>
+    </header>
+
+    <section aria-labelledby="h-metricas">
+      <div class="cabecalho-secao">
+        <h2 id="h-metricas">Métrica final</h2>
+        <p class="secundario" id="texto-metricas"></p>
+      </div>
+      <div class="painel">
+        <span class="rotulo">Campeão no backtest · todas as janelas, lags 4 e 5</span>
+        <div class="campeao" id="campeao"></div>
+        <div class="tabela" id="tabela-campeao"></div>
+      </div>
+      <div class="anos" id="anos"></div>
+      <details>
+        <summary>Por lag (horizonte de 4 e 5 ciclos)</summary>
+        <div class="tabela" id="tabela-lags"></div>
+      </details>
+    </section>
+
+    <section aria-labelledby="h-serie">
+      <div class="cabecalho-secao">
+        <h2 id="h-serie">Previsão × real no backtest</h2>
+        <p class="secundario" id="texto-serie"></p>
+      </div>
+      <div class="painel">
+        <div class="controles">
+          <div class="segmento" role="group" aria-label="Horizonte da previsão">
+            <button type="button" id="lag-4" aria-pressed="true">Lag 4</button>
+            <button type="button" id="lag-5" aria-pressed="false">Lag 5</button>
+          </div>
+          <div class="legenda" id="legenda-serie"></div>
+        </div>
+        <div class="grafico" id="grafico-serie"></div>
+        <details>
+          <summary>Tabela de dados da série</summary>
+          <div class="tabela" id="tabela-serie"></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-features">
+      <div class="cabecalho-secao">
+        <h2 id="h-features">Features do modelo</h2>
+        <p class="secundario" id="texto-features"></p>
+      </div>
+      <div class="painel">
+        <span class="rotulo">Participação no ganho total dos cortes do modelo final</span>
+        <div class="features" id="features"></div>
+        <details>
+          <summary>Hiperparâmetros do campeão</summary>
+          <div class="tabela" id="tabela-hiper"></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-desconto" id="secao-desconto">
+      <div class="cabecalho-secao">
+        <h2 id="h-desconto">Resposta ao desconto</h2>
+        <p class="secundario" id="texto-desconto"></p>
+      </div>
+      <div class="painel">
+        <div class="legenda" id="legenda-curva"></div>
+        <div class="grafico" id="grafico-curva"></div>
+        <div class="tabela" id="tabela-curva"></div>
+      </div>
+      <div class="painel">
+        <span class="rotulo">Como a curva é calculada</span>
+        <ol class="metodo">
+          <li><strong>Ciclos simulados.</strong> A curva usa o modelo final, treinado com todos os ciclos, e os ciclos de validação e teste. Em cada ciclo, todas as features ficam como aconteceram; só o desconto muda.</li>
+          <li><strong>Desconto trocado.</strong> O desconto médio promocional do ciclo é substituído por cada valor de 5% a 50%, de 5 em 5 pontos. Quando o modelo usa o desconto como diferença contra o mesmo momento do ano anterior, a diferença é recalculada com o desconto simulado, e o desconto do ano anterior fica fixo.</li>
+          <li><strong>Previsão em volume.</strong> Para cada desconto, o modelo prevê o ciclo, e a previsão é convertida em volume como no backtest (por exemplo, multiplicada pelas consultoras ativas quando o alvo é por consultora).</li>
+          <li><strong>Volume relativo.</strong> Em cada grupo de ciclos (todos, sem ocasião, com ocasião), soma-se o volume previsto com o desconto simulado e divide-se pela soma do volume previsto com o desconto que de fato aconteceu. 100% é a previsão com o desconto realizado; a linha tracejada marca a média desse desconto no grupo.</li>
+          <li><strong>Suporte do treino.</strong> Em cada ciclo, a faixa vai do 5º ao 95º percentil dos descontos vistos no treino (somados ao desconto do ano anterior quando o desconto entra como diferença); a página mostra a média entre os ciclos. Fora dela, as árvores repetem as folhas das pontas e a curva fica plana por construção, não por dado.</li>
+          <li><strong>Curvas crescentes.</strong> É a parcela dos ciclos cuja curva individual nunca cai quando o desconto sobe. Com a restrição monotônica no desconto, deve ser 100%.</li>
+          <li><strong>O que a curva não é.</strong> Ela mede a resposta do modelo, não a acurácia: o modelo final foi treinado com os mesmos ciclos que são simulados. No detalhe do gráfico, o volume por ciclo é o volume relativo vezes a previsão média por ciclo do grupo.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-notas" id="secao-notas" hidden>
+      <h2 id="h-notas">Notas</h2>
+      <ul class="notas" id="notas"></ul>
+    </section>
+  </div>
+</main>
+
+<script id="pagina" type="application/json">__PAGINA__</script>
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+(function () {
+  const CATS = JSON.parse(document.getElementById('dados').textContent).categorias;
+  const PAGINA = JSON.parse(document.getElementById('pagina').textContent);
+  const BASE = PAGINA.baselines.baseline;
+  const BASE_CN = PAGINA.baselines.baseline_cn;
+  const NS = 'http://www.w3.org/2000/svg';
+  const NOMES_JANELA = { anterior: 'Anteriores', diagnostico: 'Diagnóstico', validacao: 'Validação', teste: 'Teste' };
+  const PAPEL_JANELA = { diagnostico: 'sobrepõe o HPO', validacao: 'decide', teste: 'confirma' };
+  const NOMES_OCASIAO = { maes: 'Mães', namorados: 'Namorados', pais: 'Pais', natal: 'Natal', ce1: 'CE1' };
+  const NOMES_GRUPO = { 'Todos': 'Todos os ciclos', 'Sem ocasião': 'Sem ocasião', 'Com ocasião': 'Com ocasião' };
+  const CLASSE_GRUPO = { 'Todos': 's1', 'Sem ocasião': 's2', 'Com ocasião': 's3' };
+
+  const fmtPct = (v, casas = 1) => v == null ? '–' : (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }) + '%';
+  const fmtSinal = (v, casas = 1) => v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + fmtPct(Math.abs(v), casas);
+  const fmtPp = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' pp';
+  const fmtMi = v => v == null ? '–' : (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' mi';
+  const fmtNum = v => v == null ? '–' : Math.round(v).toLocaleString('pt-BR');
+  const fmtFator = v => v == null ? '–' : v.toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const el = (tag, attrs = {}, texto) => {
+    const no = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) no.setAttribute(k, v);
+    if (texto != null) no.textContent = texto;
+    return no;
+  };
+  const sv = (tag, attrs = {}, pai) => {
+    const no = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) no.setAttribute(k, v);
+    if (pai) pai.appendChild(no);
+    return no;
+  };
+  const texto = (pai, x, y, conteudo, attrs = {}) => {
+    const t = sv('text', { x, y, ...attrs }, pai);
+    t.textContent = conteudo;
+    return t;
+  };
+  const passoBonito = (bruto) => {
+    const p = Math.pow(10, Math.floor(Math.log10(bruto)));
+    const n = bruto / p;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+  };
+  const ticks = (min, max, alvo = 5) => {
+    const passo = passoBonito((max - min) / alvo);
+    const lista = [];
+    for (let v = Math.ceil(min / passo) * passo; v <= max + passo * 1e-9; v += passo) lista.push(+v.toFixed(10));
+    return { lista, min: Math.floor(min / passo) * passo, max: Math.ceil(max / passo) * passo };
+  };
+  const tabela = (cabecalho, linhas) => {
+    const t = el('table');
+    const th = el('thead'), tr = el('tr');
+    cabecalho.forEach(c => tr.appendChild(el('th', { scope: 'col' }, c)));
+    th.appendChild(tr); t.appendChild(th);
+    const tb = el('tbody');
+    linhas.forEach(l => { const r = el('tr'); l.forEach(c => r.appendChild(el('td', {}, c))); tb.appendChild(r); });
+    t.appendChild(tb);
+    return t;
+  };
+  const dica = (container) => {
+    const d = el('div', { class: 'dica', role: 'status' });
+    d.hidden = true;
+    container.appendChild(d);
+    return {
+      mostra(titulo, itens, x, y) {
+        d.replaceChildren();
+        d.appendChild(el('div', { class: 'titulo-dica' }, titulo));
+        const dl = el('dl');
+        itens.forEach(([rotulo, valor, classe]) => {
+          const dt = el('dt');
+          if (classe) dt.appendChild(el('span', { class: 'amostra ' + classe }));
+          dt.appendChild(document.createTextNode(rotulo));
+          dl.appendChild(dt); dl.appendChild(el('dd', {}, valor));
+        });
+        d.appendChild(dl);
+        d.hidden = false;
+        const largura = container.clientWidth;
+        const w = d.offsetWidth;
+        d.style.left = Math.max(0, Math.min(x + 14, largura - w)) + 'px';
+        d.style.top = Math.max(0, y - 10) + 'px';
+      },
+      esconde() { d.hidden = true; }
+    };
+  };
+
+  const cronologico = lista => [...lista].sort((a, b) => a.ano - b.ano || (a.lag || 0) - (b.lag || 0));
+  const limpa = id => { const no = document.getElementById(id); no.replaceChildren(); return no; };
+  const nomeModelo = c => {
+    const h = c.hiperparametros || {};
+    const detalhe = [h.objective, h.tweedie_variance_power ? 'p ' + Number(h.tweedie_variance_power).toLocaleString('pt-BR') : null].filter(Boolean).join(', ');
+    return c.meta.modelo + (detalhe ? ' (' + detalhe + ')' : '');
+  };
+
+  // Abas
+  const vistaGeral = document.getElementById('vista-geral');
+  const vistaCategoria = document.getElementById('vista-categoria');
+  const abas = document.getElementById('abas');
+  const ABAS = [{ id: 'visao-geral', nome: 'Visão geral' }, ...CATS.map(c => ({ id: c.meta.personalidade, nome: c.meta.categoria }))];
+  ABAS.forEach(a => abas.appendChild(el('a', { href: '#' + a.id, 'data-aba': a.id }, a.nome)));
+
+  // Visão geral
+  document.getElementById('rotulo-topo').textContent = PAGINA.rotulo_topo;
+  document.getElementById('texto-geral').textContent = PAGINA.visao_geral;
+  document.getElementById('texto-metodo').textContent = PAGINA.metodo_intro;
+  document.getElementById('legenda-metodo').textContent = PAGINA.metodo_figura;
+  PAGINA.metodo.forEach(([titulo, conteudo]) => {
+    const item = el('li');
+    item.appendChild(el('strong', {}, titulo));
+    item.appendChild(document.createTextNode(' ' + conteudo));
+    document.getElementById('itens-metodo').appendChild(item);
+  });
+  (function () {
+    const anosGerais = [...new Set(CATS.flatMap(c => c.metricas.por_ano.map(m => m.ano)))].sort();
+    const janelaDoAno = ano => (CATS.flatMap(c => c.metricas.por_ano).find(m => m.ano === ano) || {}).janela;
+    const t = el('table');
+    const th = el('thead');
+    const r1 = el('tr'), r2 = el('tr');
+    r1.appendChild(el('th', { scope: 'col', rowspan: '2' }, 'Categoria'));
+    r1.appendChild(el('th', { scope: 'col', rowspan: '2' }, 'Campeão'));
+    anosGerais.forEach(ano => {
+      r1.appendChild(el('th', { scope: 'colgroup', colspan: '3', class: 'grupo-ano' }, ano + ' · ' + (NOMES_JANELA[janelaDoAno(ano)] || '')));
+      ['WAPE', 'Viés', BASE.nome].forEach(c => r2.appendChild(el('th', { scope: 'col' }, c)));
+    });
+    r1.appendChild(el('th', { scope: 'colgroup', colspan: '3', class: 'grupo-ano' }, 'Todas as janelas'));
+    ['WAPE', 'WAPE Natura', 'Viés'].forEach(c => r2.appendChild(el('th', { scope: 'col' }, c)));
+    r1.appendChild(el('th', { scope: 'col', rowspan: '2' }, 'Run'));
+    th.appendChild(r1); th.appendChild(r2); t.appendChild(th);
+    const tb = el('tbody');
+    CATS.forEach(c => {
+      const r = el('tr');
+      const nome = el('td');
+      nome.appendChild(el('a', { href: '#' + c.meta.personalidade }, c.meta.categoria));
+      r.appendChild(nome);
+      r.appendChild(el('td', { class: 'mono' }, nomeModelo(c)));
+      anosGerais.forEach(ano => {
+        const m = c.metricas.por_ano.find(x => x.ano === ano);
+        if (!m) { ['–', '–', '–'].forEach(v => r.appendChild(el('td', {}, v))); return; }
+        r.appendChild(el('td', { class: 'forte' }, fmtPct(m.modelo.wmape)));
+        r.appendChild(el('td', {}, fmtSinal(m.modelo.vies)));
+        const base = el('td', {}, fmtPct(m.baseline.wmape) + ' ');
+        const dif = m.modelo.wmape - m.baseline.wmape;
+        base.appendChild(el('span', { class: dif < 0 ? 'melhor' : 'pior' }, '(' + fmtPp(dif) + ')'));
+        r.appendChild(base);
+      });
+      const todas = c.metricas.todas.modelo;
+      r.appendChild(el('td', { class: 'forte' }, fmtPct(todas.wmape)));
+      r.appendChild(el('td', {}, fmtPct(todas.wape_natura)));
+      r.appendChild(el('td', {}, fmtSinal(todas.vies)));
+      r.appendChild(el('td', { class: 'mono' }, c.meta.run_id.slice(0, 8) + ' · ' + c.meta.data_run.split('-').reverse().join('/')));
+      tb.appendChild(r);
+    });
+    t.appendChild(tb);
+    document.getElementById('tabela-geral').appendChild(t);
+  })();
+  const JANELAS_SERIE = (function () {
+    const porJanela = new Map();
+    CATS[0].serie.filter(c => c.janela !== 'anterior').forEach(c => {
+      const j = porJanela.get(c.janela) || { janela: c.janela, ano: c.ano, ciclos: [] };
+      j.ciclos.push(c.cd_ciclo);
+      porJanela.set(c.janela, j);
+    });
+    return [...porJanela.values()].sort((a, b) => a.ano - b.ano);
+  })();
+  (function () {
+    const USO_JANELA = {
+      diagnostico: 'Sobrepõe o período em que os hiperparâmetros foram escolhidos; serve para ler o comportamento do modelo, não para decidir.',
+      validacao: 'Decide: as mudanças de modelo são avaliadas aqui, e o campeão entre modelos concorrentes é o de menor WAPE nesta janela.',
+      teste: 'Confirma: fica fora da escolha dos hiperparâmetros e do campeão; uma mudança que piora o teste não é adotada.',
+    };
+    document.getElementById('tabela-janelas').appendChild(tabela(
+      ['Janela', 'Ano', 'Ciclos avaliados', 'Papel'],
+      JANELAS_SERIE.map(j => [
+        NOMES_JANELA[j.janela] || j.janela, j.ano,
+        Math.min(...j.ciclos) + ' a ' + Math.max(...j.ciclos) + ' (' + j.ciclos.length + ')',
+        USO_JANELA[j.janela] || '',
+      ])
+    ));
+  })();
+
+  // Série: controles ligados uma vez, válidos para todas as categorias
+  const SERIES = [
+    { id: 'real', nome: 'Real', classe: 'real', fixa: true, valor: c => c.real },
+    { id: 'previsao', nome: 'Previsão', classe: 's1', fixa: true, valor: (c, lag) => c['previsao_lag' + lag] },
+    { id: 'baseline', nome: BASE.nome, classe: 's2', valor: c => c.baseline },
+    { id: 'baseline_cn', nome: BASE_CN.nome, classe: 's3', valor: c => c.baseline_cn },
+  ];
+  const visiveis = { real: true, previsao: true, baseline: true, baseline_cn: false };
+  let lag = 4;
+  const legendaSerie = document.getElementById('legenda-serie');
+  SERIES.forEach(s => {
+    const label = el('label');
+    const input = el('input', { type: 'checkbox', id: 'serie-' + s.id });
+    input.checked = visiveis[s.id];
+    if (s.fixa) input.disabled = true;
+    input.addEventListener('change', () => { visiveis[s.id] = input.checked; desenhaSerie(); });
+    label.appendChild(input);
+    label.appendChild(el('span', { class: 'amostra ' + s.classe }));
+    label.appendChild(document.createTextNode(s.nome));
+    legendaSerie.appendChild(label);
+  });
+  const faixaLegenda = el('span', { style: 'display:inline-flex;align-items:center;gap:6px' });
+  faixaLegenda.appendChild(el('span', { class: 'amostra faixa' }));
+  faixaLegenda.appendChild(document.createTextNode('Ciclo de ocasião'));
+  legendaSerie.appendChild(faixaLegenda);
+  ['4', '5'].forEach(l => document.getElementById('lag-' + l).addEventListener('click', () => {
+    lag = +l;
+    document.getElementById('lag-4').setAttribute('aria-pressed', String(lag === 4));
+    document.getElementById('lag-5').setAttribute('aria-pressed', String(lag === 5));
+    desenhaSerie();
+  }));
+
+  let serie = [];
+  let curva = [];
+  const contSerie = document.getElementById('grafico-serie');
+  const dicaSerie = dica(contSerie);
+  const contCurva = document.getElementById('grafico-curva');
+  const dicaCurva = dica(contCurva);
+
+  function desenhaSerie() {
+    contSerie.querySelectorAll('svg').forEach(s => s.remove());
+    if (!serie.length) return;
+    const W = Math.max(contSerie.clientWidth, 320);
+    const H = W < 560 ? 300 : 360;
+    const m = { t: 30, r: 12, b: 34, l: 52 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const valores = [];
+    serie.forEach(c => SERIES.forEach(s => { if (visiveis[s.id]) { const v = s.valor(c, lag); if (v != null) valores.push(v); } }));
+    const escala = ticks(Math.min(0, ...valores), Math.max(...valores), 5);
+    const passoX = iw / serie.length;
+    const x = i => m.l + passoX * (i + 0.5);
+    const y = v => m.t + ih - (v - escala.min) / (escala.max - escala.min) * ih;
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Previsão e real por ciclo no backtest, em milhões de unidades' });
+    serie.forEach((c, i) => {
+      if (c.ocasiao && c.ocasiao !== 'nenhuma') sv('rect', { class: 'faixa-ocasiao', x: m.l + passoX * i, y: m.t, width: passoX, height: ih }, svg);
+    });
+    escala.lista.forEach(v => {
+      sv('line', { class: 'grade', x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, svg);
+      texto(svg, m.l - 8, y(v) + 4, (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }), { 'text-anchor': 'end' });
+    });
+    texto(svg, m.l - 8, m.t - 14, 'mi un.', { 'text-anchor': 'end' });
+    let janelaAnterior = null, inicioJanela = 0;
+    const fechaJanela = (fim) => {
+      if (janelaAnterior == null) return;
+      const xm = m.l + passoX * (inicioJanela + fim) / 2;
+      const anos = janelaAnterior === 'anterior' ? serie[inicioJanela].ano + '–' + serie[fim - 1].ano : serie[inicioJanela].ano;
+      texto(svg, xm, m.t - 14, (NOMES_JANELA[janelaAnterior] || janelaAnterior) + ' ' + anos, { 'text-anchor': 'middle', class: 'texto-forte' });
+    };
+    serie.forEach((c, i) => {
+      if (c.janela !== janelaAnterior) {
+        fechaJanela(i);
+        if (janelaAnterior != null) sv('line', { class: 'separador', x1: m.l + passoX * i, x2: m.l + passoX * i, y1: m.t - 8, y2: m.t + ih }, svg);
+        janelaAnterior = c.janela; inicioJanela = i;
+      }
+    });
+    fechaJanela(serie.length);
+    sv('line', { class: 'eixo', x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih }, svg);
+    const cada = Math.max(1, Math.ceil(serie.length / Math.floor(iw / 58)));
+    serie.forEach((c, i) => {
+      if (i % cada === 0) texto(svg, x(i), m.t + ih + 18, String(c.cd_ciclo), { 'text-anchor': 'middle' });
+    });
+    SERIES.forEach(s => {
+      if (!visiveis[s.id]) return;
+      let d = '', aberto = false;
+      serie.forEach((c, i) => {
+        const v = s.valor(c, lag);
+        if (v == null) { aberto = false; return; }
+        d += (aberto ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
+        aberto = true;
+      });
+      sv('path', { class: 'linha ' + s.classe, d }, svg);
+    });
+    const mira = sv('line', { class: 'mira', y1: m.t, y2: m.t + ih, visibility: 'hidden' }, svg);
+    const pontos = SERIES.map(s => sv('circle', { r: 4, class: 'ponto-' + s.classe, visibility: 'hidden' }, svg));
+    serie.forEach((c, i) => {
+      const alvo = sv('rect', { class: 'alvo', x: m.l + passoX * i, y: m.t, width: passoX, height: ih }, svg);
+      const mostra = (ev) => {
+        mira.setAttribute('x1', x(i)); mira.setAttribute('x2', x(i)); mira.setAttribute('visibility', 'visible');
+        SERIES.forEach((s, k) => {
+          const v = s.valor(c, lag);
+          if (visiveis[s.id] && v != null) {
+            pontos[k].setAttribute('cx', x(i)); pontos[k].setAttribute('cy', y(v)); pontos[k].setAttribute('visibility', 'visible');
+          } else pontos[k].setAttribute('visibility', 'hidden');
+        });
+        const prev = c['previsao_lag' + lag];
+        const itens = [['Real', fmtMi(c.real), 'real'], ['Previsão lag ' + lag, fmtMi(prev), 's1']];
+        if (prev != null) itens.push(['Erro', fmtSinal((prev - c.real) / c.real)]);
+        if (visiveis.baseline) itens.push([BASE.curto, fmtMi(c.baseline), 's2']);
+        if (visiveis.baseline_cn) itens.push([BASE_CN.curto, fmtMi(c.baseline_cn), 's3']);
+        if (c['fator_lag' + lag] != null) itens.push(['Fator de viés', fmtFator(c['fator_lag' + lag])]);
+        const ocasiao = c.ocasiao && c.ocasiao !== 'nenhuma' ? ' · ' + (NOMES_OCASIAO[c.ocasiao] || c.ocasiao) : '';
+        const r = contSerie.getBoundingClientRect();
+        const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+        dicaSerie.mostra('Ciclo ' + c.cd_ciclo + ocasiao, itens, px, y(Math.max(c.real, prev || 0)) * r.width / W);
+      };
+      alvo.addEventListener('mousemove', mostra);
+      alvo.addEventListener('touchstart', mostra, { passive: true });
+    });
+    svg.addEventListener('mouseleave', () => {
+      dicaSerie.esconde(); mira.setAttribute('visibility', 'hidden');
+      pontos.forEach(p => p.setAttribute('visibility', 'hidden'));
+    });
+    contSerie.prepend(svg);
+  }
+
+  function desenhaCurva() {
+    contCurva.querySelectorAll('svg').forEach(s => s.remove());
+    if (!curva.length) return;
+    const W = Math.max(contCurva.clientWidth, 320);
+    const H = W < 560 ? 280 : 340;
+    const m = { t: 16, r: 16, b: 38, l: 52 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const xmin = 0.03, xmax = 0.52;
+    const vals = curva.flatMap(g => g.pontos.map(p => p.volume_relativo));
+    const escala = ticks(Math.min(0.8, ...vals), Math.max(1.1, ...vals), 5);
+    const x = v => m.l + (v - xmin) / (xmax - xmin) * iw;
+    const y = v => m.t + ih - (v - escala.min) / (escala.max - escala.min) * ih;
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Volume relativo por desconto simulado' });
+    const todos = curva.find(g => g.grupo === 'Todos') || curva[0];
+    if (todos.suporte_min != null) {
+      if (todos.suporte_min > xmin) sv('rect', { class: 'faixa-suporte', x: x(xmin), y: m.t, width: x(Math.max(xmin, todos.suporte_min)) - x(xmin), height: ih }, svg);
+      if (todos.suporte_max < xmax) sv('rect', { class: 'faixa-suporte', x: x(todos.suporte_max), y: m.t, width: x(xmax) - x(todos.suporte_max), height: ih }, svg);
+    }
+    escala.lista.forEach(v => {
+      sv('line', { class: Math.abs(v - 1) < 1e-9 ? 'eixo' : 'grade', x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, svg);
+      texto(svg, m.l - 8, y(v) + 4, fmtPct(v, 0), { 'text-anchor': 'end' });
+    });
+    [0.05, 0.1, 0.2, 0.3, 0.4, 0.5].forEach(v => texto(svg, x(v), m.t + ih + 18, fmtPct(v, 0), { 'text-anchor': 'middle' }));
+    texto(svg, m.l + iw / 2, m.t + ih + 34, 'desconto médio promocional simulado', { 'text-anchor': 'middle' });
+    sv('line', { class: 'referencia', x1: x(todos.desconto_real), x2: x(todos.desconto_real), y1: m.t, y2: m.t + ih }, svg);
+    texto(svg, x(todos.desconto_real) + 6, m.t + 12, 'realizado ' + fmtPct(todos.desconto_real), { class: 'texto-forte' });
+    curva.forEach(g => {
+      const d = g.pontos.map((p, i) => (i ? 'L' : 'M') + x(p.desconto).toFixed(1) + ' ' + y(p.volume_relativo).toFixed(1)).join('');
+      sv('path', { class: 'linha ' + CLASSE_GRUPO[g.grupo], d }, svg);
+    });
+    const descontos = todos.pontos.map(p => p.desconto);
+    const mira = sv('line', { class: 'mira', y1: m.t, y2: m.t + ih, visibility: 'hidden' }, svg);
+    const marcas = curva.map(g => sv('circle', { r: 4, class: 'ponto-' + CLASSE_GRUPO[g.grupo], visibility: 'hidden' }, svg));
+    descontos.forEach((dsc, i) => {
+      const esq = i === 0 ? x(xmin) : (x(descontos[i - 1]) + x(dsc)) / 2;
+      const dir = i === descontos.length - 1 ? x(xmax) : (x(dsc) + x(descontos[i + 1])) / 2;
+      const alvo = sv('rect', { class: 'alvo', x: esq, y: m.t, width: dir - esq, height: ih }, svg);
+      const mostra = (ev) => {
+        mira.setAttribute('x1', x(dsc)); mira.setAttribute('x2', x(dsc)); mira.setAttribute('visibility', 'visible');
+        const itens = [];
+        curva.forEach((g, k) => {
+          const p = g.pontos.find(q => Math.abs(q.desconto - dsc) < 1e-6);
+          if (!p) { marcas[k].setAttribute('visibility', 'hidden'); return; }
+          marcas[k].setAttribute('cx', x(dsc)); marcas[k].setAttribute('cy', y(p.volume_relativo)); marcas[k].setAttribute('visibility', 'visible');
+          itens.push([NOMES_GRUPO[g.grupo] || g.grupo, fmtPct(p.volume_relativo) + ' · ' + fmtMi(p.volume_relativo * g.previsao_media_ciclo), CLASSE_GRUPO[g.grupo]]);
+        });
+        const r = contCurva.getBoundingClientRect();
+        const px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+        dicaCurva.mostra('Desconto ' + fmtPct(dsc, 0) + ' · volume relativo e por ciclo', itens, px, m.t * r.width / W + 10);
+      };
+      alvo.addEventListener('mousemove', mostra);
+      alvo.addEventListener('touchstart', mostra, { passive: true });
+    });
+    svg.addEventListener('mouseleave', () => {
+      dicaCurva.esconde(); mira.setAttribute('visibility', 'hidden');
+      marcas.forEach(p => p.setAttribute('visibility', 'hidden'));
+    });
+    contCurva.prepend(svg);
+  }
+
+  function renderizaCategoria(D) {
+    const T = D.textos || {};
+    serie = D.serie || [];
+    curva = D.curva || [];
+    dicaSerie.esconde();
+    dicaCurva.esconde();
+
+    // Cabeçalho
+    const meta = D.meta;
+    document.getElementById('titulo').textContent = 'Forecast ' + meta.categoria;
+    document.getElementById('resumo').textContent = T.resumo || meta.descricao || '';
+    const itensMeta = [
+      'personalidade ' + meta.personalidade,
+      'run ' + meta.run_id.slice(0, 8),
+      'treinada em ' + meta.data_run.split('-').reverse().join('/'),
+      'campeão ' + nomeModelo(D),
+    ];
+    if (meta.fator_vies_final != null) itensMeta.push('fator de viés de produção ' + fmtFator(meta.fator_vies_final));
+    const contMeta = limpa('meta');
+    itensMeta.forEach(i => contMeta.appendChild(el('span', {}, i)));
+
+    // Métrica final
+    document.getElementById('texto-metricas').textContent = T.metricas ||
+      'WAPE (erro absoluto somado sobre o real somado), WAPE Natura (fórmula do D-30, que divide pela previsão) e viés (previsão − real sobre o real), nos lags 4 e 5. A validação decide, o teste confirma; o diagnóstico se sobrepõe ao período do HPO.';
+    const todas = D.metricas.todas;
+    const contCampeao = limpa('campeao');
+    [
+      ['WAPE', fmtPct(todas.modelo.wmape)],
+      ['WAPE Natura', fmtPct(todas.modelo.wape_natura)],
+      ['Viés', fmtSinal(todas.modelo.vies)],
+      ['MAE', fmtNum(todas.modelo.mae)],
+      ['RMSE', fmtNum(todas.modelo.rmse)],
+      ['Linhas', String(todas.linhas)],
+    ].forEach(([rotulo, valor]) => {
+      const item = el('div', { class: 'campeao-item' });
+      item.appendChild(el('span', { class: 'rotulo' }, rotulo));
+      item.appendChild(el('span', { class: 'campeao-valor num' }, valor));
+      contCampeao.appendChild(item);
+    });
+    limpa('tabela-campeao').appendChild(tabela(
+      ['Todas as janelas', 'WAPE', 'WAPE Natura', 'Viés'],
+      [['Modelo', todas.modelo], [BASE.nome, todas.baseline], [BASE_CN.nome, todas.baseline_cn]]
+        .map(([nome, m]) => [nome, fmtPct(m.wmape), fmtPct(m.wape_natura), fmtSinal(m.vies)])
+    ));
+    const anos = limpa('anos');
+    cronologico(D.metricas.por_ano).forEach(m => {
+      const card = el('article', { class: 'ano' });
+      const topo = el('div', { class: 'ano-topo' });
+      const titulo = el('div');
+      titulo.appendChild(el('div', { class: 'rotulo' }, NOMES_JANELA[m.janela] || m.janela));
+      titulo.appendChild(el('h3', {}, String(m.ano)));
+      topo.appendChild(titulo);
+      topo.appendChild(el('span', { class: 'papel' + (m.janela === 'validacao' ? ' decide' : '') }, PAPEL_JANELA[m.janela] || ''));
+      card.appendChild(topo);
+      const principal = el('div');
+      principal.appendChild(el('div', { class: 'valor-principal num' }, fmtPct(m.modelo.wmape)));
+      principal.appendChild(el('div', { class: 'secundario', style: 'font-size:13px' }, 'WAPE do modelo · viés ' + fmtSinal(m.modelo.vies) + ' · WAPE Natura ' + fmtPct(m.modelo.wape_natura)));
+      card.appendChild(principal);
+      const dl = el('dl', { class: 'linhas-ano' });
+      const linha = (rotulo, base, metrica = 'wmape') => {
+        dl.appendChild(el('dt', {}, rotulo));
+        const dif = m.modelo[metrica] - base[metrica];
+        const dd = el('dd', {}, fmtPct(base[metrica]) + ' ');
+        dd.appendChild(el('span', { class: dif < 0 ? 'melhor' : 'pior' }, '(' + fmtPp(dif) + ')'));
+        dl.appendChild(dd);
+      };
+      linha(BASE.nome, m.baseline);
+      linha(BASE_CN.nome, m.baseline_cn);
+      linha('WAPE Natura · ' + BASE.curto, m.baseline, 'wape_natura');
+      linha('WAPE Natura · ' + BASE_CN.curto, m.baseline_cn, 'wape_natura');
+      dl.appendChild(el('dt', {}, 'Linhas avaliadas'));
+      dl.appendChild(el('dd', {}, String(m.linhas)));
+      card.appendChild(dl);
+      anos.appendChild(card);
+    });
+    limpa('tabela-lags').appendChild(tabela(
+      ['Janela', 'Ano', 'Lag', 'Linhas', 'WAPE', 'WAPE Natura', 'Viés', BASE.curto, BASE_CN.curto, 'WAPE Natura · ' + BASE.curto, 'WAPE Natura · ' + BASE_CN.curto],
+      cronologico(D.metricas.por_lag).map(m => [NOMES_JANELA[m.janela] || m.janela, m.ano, m.lag, m.linhas, fmtPct(m.modelo.wmape), fmtPct(m.modelo.wape_natura), fmtSinal(m.modelo.vies), fmtPct(m.baseline.wmape), fmtPct(m.baseline_cn.wmape), fmtPct(m.baseline.wape_natura), fmtPct(m.baseline_cn.wape_natura)])
+    ));
+
+    // Série
+    document.getElementById('texto-serie').textContent = T.serie ||
+      'Cada ponto é um ciclo do backtest, previsto 4 ou 5 ciclos antes. As faixas marcam os ciclos de ocasião do calendário estratégico.';
+    limpa('tabela-serie').appendChild(tabela(
+      ['Ciclo', 'Janela', 'Ocasião', 'Real', 'Previsão lag 4', 'Previsão lag 5', BASE.curto, BASE_CN.curto, 'Fator lag 4', 'Fator lag 5'],
+      serie.map(c => [c.cd_ciclo, NOMES_JANELA[c.janela] || c.janela, NOMES_OCASIAO[c.ocasiao] || '–', fmtNum(c.real), fmtNum(c.previsao_lag4), fmtNum(c.previsao_lag5), fmtNum(c.baseline), fmtNum(c.baseline_cn), fmtFator(c.fator_lag4), fmtFator(c.fator_lag5)])
+    ));
+
+    // Features
+    document.getElementById('texto-features').textContent = T.features ||
+      'Quanto cada feature contribui para reduzir a perda nas árvores do modelo final. A família "alvo" reúne a própria venda defasada.';
+    const contFeatures = limpa('features');
+    const maxGanho = Math.max(...D.features.map(f => f.ganho), 0.0001);
+    const familias = [];
+    D.features.forEach(f => { if (!familias.includes(f.familia)) familias.push(f.familia); });
+    familias.forEach(fam => {
+      const bloco = el('div', { class: 'familia' });
+      const itens = D.features.filter(f => f.familia === fam);
+      const soma = itens.reduce((a, f) => a + f.ganho, 0);
+      bloco.appendChild(el('div', { class: 'rotulo' }, fam + ' · ' + fmtPct(soma)));
+      itens.forEach(f => {
+        const linha = el('div', { class: 'feature' });
+        const nome = el('div', { class: 'feature-nome' });
+        nome.appendChild(el('span', { class: 'mono' }, f.feature));
+        if (f.monotonica) nome.appendChild(el('span', { class: 'chip', title: 'Restrição monotônica: a previsão não cai quando a feature sobe' }, f.monotonica > 0 ? 'monotônica ↑' : 'monotônica ↓'));
+        nome.appendChild(el('div', { class: 'desc' }, f.descricao + ' · ' + fmtNum(f.cortes) + ' cortes'));
+        linha.appendChild(nome);
+        const trilho = el('div', { class: 'trilho', role: 'img', 'aria-label': f.feature + ': ' + fmtPct(f.ganho) + ' do ganho' });
+        trilho.appendChild(el('div', { class: 'preenchimento', style: 'width:' + (f.ganho / maxGanho * 100).toFixed(1) + '%' }));
+        linha.appendChild(trilho);
+        linha.appendChild(el('div', { class: 'pct' }, fmtPct(f.ganho)));
+        bloco.appendChild(linha);
+      });
+      contFeatures.appendChild(bloco);
+    });
+    limpa('tabela-hiper').appendChild(tabela(
+      ['Parâmetro', 'Valor'], Object.entries(D.hiperparametros).sort().map(([k, v]) => [k, String(v)])
+    ));
+
+    // Curva de desconto
+    document.getElementById('secao-desconto').hidden = !curva.length;
+    document.getElementById('texto-desconto').textContent = T.desconto ||
+      'Previsão dos ciclos de validação e teste com o desconto trocado de 5% a 50% e o resto fixo, relativa à previsão com o desconto realizado (100%). A faixa cinza está fora do desconto visto no treino.';
+    const legendaCurva = limpa('legenda-curva');
+    curva.forEach(g => {
+      const item = el('span', { style: 'display:inline-flex;align-items:center;gap:6px' });
+      item.appendChild(el('span', { class: 'amostra ' + CLASSE_GRUPO[g.grupo] }));
+      item.appendChild(document.createTextNode((NOMES_GRUPO[g.grupo] || g.grupo) + ' (' + g.ciclos + ' ciclos)'));
+      legendaCurva.appendChild(item);
+    });
+    const faixaSup = el('span', { style: 'display:inline-flex;align-items:center;gap:6px' });
+    faixaSup.appendChild(el('span', { class: 'amostra faixa' }));
+    faixaSup.appendChild(document.createTextNode('Fora do suporte do treino'));
+    legendaCurva.appendChild(faixaSup);
+    const DESCONTOS_TABELA = [0.1, 0.2, 0.3, 0.4, 0.5];
+    limpa('tabela-curva').appendChild(tabela(
+      ['Grupo', 'Desconto realizado', 'Suporte do treino', ...DESCONTOS_TABELA.map(v => fmtPct(v, 0)), 'Curvas crescentes'],
+      curva.map(g => [
+        NOMES_GRUPO[g.grupo] || g.grupo,
+        fmtPct(g.desconto_real),
+        g.suporte_min == null ? '–' : fmtPct(g.suporte_min, 0) + ' a ' + fmtPct(g.suporte_max, 0),
+        ...DESCONTOS_TABELA.map(v => { const p = g.pontos.find(q => Math.abs(q.desconto - v) < 1e-6); return p ? fmtPct(p.volume_relativo) : '–'; }),
+        fmtPct(g.crescentes, 0),
+      ])
+    ));
+
+    // Notas
+    const notas = limpa('notas');
+    const temNotas = Array.isArray(T.notas) && T.notas.length > 0;
+    document.getElementById('secao-notas').hidden = !temNotas;
+    if (temNotas) T.notas.forEach(n => notas.appendChild(el('li', {}, n)));
+  }
+
+  const contMetodo = document.getElementById('grafico-metodo');
+  function desenhaMetodo() {
+    contMetodo.querySelectorAll('svg').forEach(s => s.remove());
+    const js = JANELAS_SERIE;
+    if (!js.length) return;
+    const W = Math.max(contMetodo.clientWidth, 320);
+    const estreito = W < 560;
+    const m = { t: 50, r: 10, b: 6, l: 10 };
+    const iw = W - m.l - m.r;
+    const hist = iw * (estreito ? 0.16 : 0.26);
+    const la = (iw - hist) / js.length;
+    const cw = la / Math.max(...js.map(j => j.ciclos.length));
+    const xAno = (i, frac) => m.l + hist + la * (i + frac);
+    const iValidacao = js.findIndex(j => j.janela === 'validacao');
+    const nomeJanela = j => (NOMES_JANELA[j.janela] || j.janela).toLowerCase();
+    const linhas = [
+      { rotulo: estreito ? 'Busca de hiperparâmetros' : 'Busca de hiperparâmetros · CV própria até o fim do diagnóstico', fim: iValidacao > 0 ? xAno(iValidacao, 0) : xAno(0, 0) },
+      ...js.map((j, i) => ({ rotulo: 'Cross-validation · origem em ' + j.ano + (estreito ? '' : ' (' + nomeJanela(j) + ')'), fim: xAno(i, 0.3), origem: true })),
+      { rotulo: estreito ? 'Modelo final' : 'Modelo final · todos os ciclos', fim: m.l + iw },
+    ];
+    const LINHA = 46, BARRA = 12;
+    const H = m.t + linhas.length * LINHA + m.b;
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Linha do tempo dos treinos: a busca de hiperparâmetros usa ciclos até o fim do diagnóstico; a cross-validation retreina a cada origem e avalia a previsão de 4 e 5 ciclos à frente em cada janela; o modelo final usa todos os ciclos.' });
+    js.forEach((j, i) => {
+      sv('rect', { class: 'faixa-janela', x: xAno(i, 0), y: m.t - 44, width: la, height: H - m.b - (m.t - 44) }, svg);
+      sv('line', { class: 'separador', x1: xAno(i, 0), x2: xAno(i, 0), y1: m.t - 44, y2: H - m.b }, svg);
+      texto(svg, xAno(i, 0.5), m.t - 26, NOMES_JANELA[j.janela] || j.janela, { 'text-anchor': 'middle', class: 'texto-forte' });
+      texto(svg, xAno(i, 0.5), m.t - 12, String(j.ano), { 'text-anchor': 'middle' });
+    });
+    if (!estreito) texto(svg, m.l + hist / 2, m.t - 26, 'histórico', { 'text-anchor': 'middle' });
+    linhas.forEach((l, k) => {
+      const y0 = m.t + k * LINHA;
+      const yb = y0 + 18;
+      texto(svg, m.l, y0 + 11, l.rotulo, { class: 'texto-forte' });
+      sv('rect', { class: 'barra-treino', x: m.l, y: yb, width: Math.max(0, l.fim - m.l), height: BARRA, rx: 2 }, svg);
+      if (!l.origem) return;
+      sv('line', { class: 'origem', x1: l.fim, x2: l.fim, y1: yb - 4, y2: yb + BARRA + 4 }, svg);
+      sv('line', { class: 'adiante', x1: l.fim + 2, x2: l.fim + 3 * cw, y1: yb + BARRA / 2, y2: yb + BARRA / 2 }, svg);
+      [4, 5].forEach(lag => sv('rect', { class: 'previsao-avaliada', x: l.fim + (lag - 1) * cw + cw * 0.1, y: yb, width: cw * 0.8, height: BARRA, rx: 1 }, svg));
+      if (k === 1) texto(svg, l.fim + 5 * cw + 6, yb + BARRA - 2, 'lags 4 e 5 avaliados', { class: 'texto-destaque' });
+    });
+    contMetodo.prepend(svg);
+  }
+  const redesenha = () => {
+    if (!vistaCategoria.hidden) { desenhaSerie(); desenhaCurva(); }
+    if (!vistaGeral.hidden) desenhaMetodo();
+  };
+  function mostraAba() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const cat = CATS.find(c => c.meta.personalidade === id);
+    const ativa = cat ? id : 'visao-geral';
+    abas.querySelectorAll('a').forEach(a => {
+      if (a.dataset.aba === ativa) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    vistaGeral.hidden = !!cat;
+    vistaCategoria.hidden = !cat;
+    if (cat) renderizaCategoria(cat);
+    redesenha();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', mostraAba);
+  mostraAba();
+  let espera;
+  new ResizeObserver(() => { clearTimeout(espera); espera = setTimeout(redesenha, 120); }).observe(document.querySelector('.pagina'));
+})();
+</script>
